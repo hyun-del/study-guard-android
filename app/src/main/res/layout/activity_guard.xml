@@ -8,21 +8,14 @@
     android:background="@android:color/black"
     tools:ignore="HardcodedText">
 
-    <!-- 17장 짤이 화면 전체를 채우는 콜라주 (코드에서 타일 추가) -->
-    <GridLayout
-        android:id="@+id/memeGrid"
+    <!-- 17장 중 랜덤 1장을 fitCenter로 화면 전체에 표시 (자막이 잘리지 않게) -->
+    <ImageView
+        android:id="@+id/memeImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alignmentMode="alignMargins"
-        android:columnCount="3"
-        android:rowCount="6"
-        android:useDefaultMargins="false" />
-
-    <View
-        android:id="@+id/scrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#80000000" />
+        android:background="@android:color/black"
+        android:contentDescription="공부 자극 짤"
+        android:scaleType="fitCenter" />
 
     <ScrollView
         android:id="@+id/scrollContainer"
@@ -46,6 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_guard_card"
+                android:elevation="10dp"
                 android:orientation="vertical"
                 android:padding="18dp">
 
@@ -62,15 +56,6 @@
                     android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/heroImage"
-                    android:layout_width="match_parent"
-                    android:layout_height="130dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/surface2"
-                    android:contentDescription="공부 자극 짤"
-                    android:scaleType="centerCrop" />
 
                 <TextView
                     android:id="@+id/questionText"

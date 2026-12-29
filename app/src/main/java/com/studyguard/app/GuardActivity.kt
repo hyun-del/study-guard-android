@@ -9,8 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.WindowManager
-import android.widget.GridLayout
-import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -23,7 +21,9 @@ import com.google.android.material.chip.Chip
 import com.studyguard.app.databinding.ActivityGuardBinding
 
 /**
- * 짤 17장 폭격 + 3단계 확인 + 최종 공부 내용 입력 화면.
+ * 랜덤 짤 1장 풀스크린 + 3단계 확인 + 최종 공부 내용 입력 화면.
+ * - 17장 중 매번 랜덤으로 1장을 골라 fitCenter로 화면 전체에 띄운다(자막이 잘리지 않게).
+ * - 반투명 카드가 그 위에 떠서 짤도 보이면서 바로 질문에 답할 수 있다.
  * - 뒤로가기로는 닫히지 않는다.
  * - "그만 보고 공부할게요" 계열 버튼 → 홈 화면으로 이동
  * - 최종 입력 통과 → 공부 기록 저장 + 선택한 시간(15/20/30분)만큼 임시 허용
@@ -35,6 +35,7 @@ class GuardActivity : AppCompatActivity() {
         const val EXTRA_PACKAGE = "extra_package"
         private const val HEARTBEAT_INTERVAL_MS = 4_000L
         private const val STEP_FINAL = 4
+        private const val KEY_MEME_RES_ID = "meme_res_id"
 
         fun createIntent(context: Context, reason: String, packageName: String?): Intent {
             return Intent(context, GuardActivity::class.java).apply {
@@ -53,6 +54,7 @@ class GuardActivity : AppCompatActivity() {
     private var reason = GuardConfig.REASON_TEST
     private var sourcePackage: String? = null
     private var finishedFlow = false
+    private var memeResId: Int = 0
 
     private val heartbeatRunnable = object : Runnable {
         override fun run() {
@@ -84,7 +86,7 @@ class GuardActivity : AppCompatActivity() {
         }
 
         markGateShowing()
-        buildMemeWall()
+        showRandomMeme(savedInstanceState)
         buildChips()
 
         // 뒤로가기로 닫히지 않게 막는다
@@ -126,35 +128,18 @@ class GuardActivity : AppCompatActivity() {
     }
 
     /**
-     * 17장 짤을 3x6 그리드(18칸)에 랜덤하게 깔아 화면 전체를 가득 채운다.
+     * 17장 짤 중 매번 랜덤으로 1장을 골라 화면 전체에 fitCenter로 띄운다.
+     * - centerCrop과 달리 짤 속 자막(현우진/조정식 등)이 잘리지 않는다.
+     * - 화면 회전/프로세스 재생성 시에는 같은 짤을 유지하도록 상태에 저장한다.
      */
-    private fun buildMemeWall() {
-        val grid = binding.memeGrid
-        grid.removeAllViews()
-        grid.columnCount = 3
-        grid.rowCount = 6
-
-        val shuffled = GuardConfig.MEME_RES_IDS.shuffled()
-        val tiles = (shuffled + shuffled.first()).shuffled()
-        binding.heroImage.setImageResource(shuffled.first())
-
-        val density = resources.displayMetrics.density
-        val margin = (2 * density).toInt()
-
-        tiles.forEachIndexed { index, resId ->
-            val image = ImageView(this)
-            image.setImageResource(resId)
-            image.scaleType = ImageView.ScaleType.CENTER_CROP
-            val params = GridLayout.LayoutParams(
-                GridLayout.spec(index / 3, 1, 1f),
-                GridLayout.spec(index % 3, 1, 1f)
-            )
-            params.width = 0
-            params.height = 0
-            params.setMargins(margin, margin, margin, margin)
-            image.layoutParams = params
-            grid.addView(image)
+    private fun showRandomMeme(savedInstanceState: Bundle?) {
+        val saved = savedInstanceState?.getInt(KEY_MEME_RES_ID, 0) ?: 0
+        memeResId = if (GuardConfig.MEME_RES_IDS.contains(saved)) {
+            saved
+        } else {
+            GuardConfig.MEME_RES_IDS.random()
         }
+        binding.memeImage.setImageResource(memeResId)
     }
 
     private fun buildChips() {
@@ -417,5 +402,6 @@ class GuardActivity : AppCompatActivity() {
         outState.putInt("step", step)
         outState.putString("selected_subject", selectedSubject)
         outState.putInt("allow_minutes", allowMinutes)
+        outState.putInt(KEY_MEME_RES_ID, memeResId)
     }
 }
