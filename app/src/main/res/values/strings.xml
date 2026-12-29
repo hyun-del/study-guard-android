@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">공부 감시자</string>
+    <string name="channel_name">공부 감시 상태</string>
+    <string name="channel_description">공부 감시자가 감시 중임을 알리는 알림</string>
+    <string name="notification_title">공부 감시 중</string>
+    <string name="notification_text">감시 대상 앱 사용을 지켜보고 있어요</string>
+</resources>

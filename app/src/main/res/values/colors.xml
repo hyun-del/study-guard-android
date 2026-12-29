@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#111216</color>
+    <color name="bg_deep">#0B0C0F</color>
+    <color name="surface">#1B1D24</color>
+    <color name="surface2">#242731</color>
+    <color name="border">#2E323F</color>
+    <color name="text">#F5F6FA</color>
+    <color name="text_sub">#D1D5E0</color>
+    <color name="muted">#9BA1B4</color>
+    <color name="red">#FF3B30</color>
+    <color name="red_dim">#29FF3B30</color>
+    <color name="amber">#FFD60A</color>
+    <color name="green">#30D158</color>
+    <color name="green_dark">#09170D</color>
+    <color name="error">#FF6961</color>
+    <color name="chip_on_text">#111216</color>
+    <color name="white">#FFFFFF</color>
+</resources>
