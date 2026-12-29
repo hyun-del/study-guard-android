@@ -11,5 +11,6 @@
 .cxx/
 *.apk
 *.aab
+*.jks
 *.keystore
-!debug.keystore
+keystore.properties

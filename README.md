@@ -150,5 +150,7 @@ study-guard-android/
 - **연속 사용**: 감시 대상 앱에서 다른 감시 대상 앱으로 넘어가도 "연속"으로 봅니다. 홈 화면·다른 앱으로 나가거나 화면이 꺼지면 연속 시간이 초기화됩니다.
 - **홈 버튼으로 빠져나가기**: 짤 폭격 화면에서 홈 버튼을 누르면 화면은 닫히지만 딴짓 방어로 기록되고, 다시 감시 대상 앱을 쓰면 기준 초과 시 즉시 다시 발동합니다(하루 60분 초과 상태 등).
 - **제조사 정책**: 일부 제조사는 백그라운드 앱의 화면 띄우기나 서비스를 강하게 제한합니다. "다른 앱 위에 표시" 권한과 배터리 최적화 예외를 꼭 켜 주세요.
-- **APK 서명**: GitHub Actions에서 만드는 APK는 debug 서명입니다. 개인 폰 설치·테스트용이며, 스토어 배포용은 release 키스토어 서명이 필요합니다.
+- **APK 서명(고정 키)**: 로컬 빌드와 GitHub Actions 빌드 모두 같은 고정 키스토어로 서명되므로, 새 버전 APK를 기존 앱 위에 덮어쓰기 업데이트할 수 있습니다. 서명 키는 저장소 밖(예: `/workspace/.keys/study-guard-signing.jks`)에 보관하며 저장소에는 절대 커밋하지 않습니다(`.gitignore`에 `*.jks`, `*.keystore`, `keystore.properties` 포함).
+  - 로컬 빌드: 프로젝트 루트에 `keystore.properties`(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`)를 두거나 환경변수 `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`를 지정하면 `./gradlew assembleDebug`에 고정 서명이 적용됩니다.
+  - GitHub Actions: 저장소 Secrets의 `SIGNING_KEY_BASE64`(키스토어 파일 base64), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`를 빌드 전에 복원해 같은 키로 서명합니다. Secrets가 없으면 기본 debug 서명으로 빌드됩니다.
 - **미리보기용 웹 버전**: `../mini-apps/study-guard/`의 HTML 미니앱은 그대로 남아 있으며 이 안드로이드 앱과 별개입니다.
