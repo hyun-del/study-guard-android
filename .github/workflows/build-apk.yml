@@ -26,8 +26,34 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Restore fixed signing keystore
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+        run: |
+          if [ -n "$SIGNING_KEY_BASE64" ]; then
+            echo "$SIGNING_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/study-guard-signing.jks"
+            chmod 600 "$RUNNER_TEMP/study-guard-signing.jks"
+            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/study-guard-signing.jks" >> "$GITHUB_ENV"
+            echo "Fixed signing keystore restored."
+          else
+            echo "::warning::SIGNING_KEY_BASE64 secret is not set; falling back to the default debug signing key."
+          fi
+
       - name: Build debug APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify APK signing certificate
+        run: |
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+          else
+            echo "apksigner not found; skipping certificate print."
+          fi
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
